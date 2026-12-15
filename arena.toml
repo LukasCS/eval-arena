@@ -1,0 +1,42 @@
+# Models in the arena. Each one names the SDK that talks to it ("anthropic" or "openai"), the model id and
+# the server. The models below run on this machine in Ollama, through its OpenAI-compatible endpoint, so no
+# key is needed and nothing is paid. Prices are 0 because nothing is charged.
+[arena]
+max_tokens = 512
+
+[models."qwen3-0.6b"]
+provider = "openai"
+model = "qwen3-0.6b"
+base_url = "http://127.0.0.1:11434/v1"
+temperature = 0
+
+[models."llama3.2-1b"]
+provider = "openai"
+model = "llama3.2-1b"
+base_url = "http://127.0.0.1:11434/v1"
+temperature = 0
+
+[models.smollm2-360m]
+provider = "openai"
+model = "smollm2-360m"
+base_url = "http://127.0.0.1:11434/v1"
+temperature = 0
+
+# To add a paid model, copy one of these blocks, set the model id you have access to, export the key and fill
+# in the prices (US dollars per million tokens) from the provider's price page. These were not run here.
+#
+# [models.claude]
+# provider = "anthropic"
+# model = "<model id>"
+# base_url = "https://api.anthropic.com"
+# api_key_env = "ANTHROPIC_API_KEY"
+# price_in = 0.0
+# price_out = 0.0
+#
+# [models.gpt]
+# provider = "openai"
+# model = "<model id>"
+# base_url = "https://api.openai.com/v1"
+# api_key_env = "OPENAI_API_KEY"
+# price_in = 0.0
+# price_out = 0.0
