@@ -1,0 +1,29 @@
+# The same four models through the Anthropic SDK and Ollama's Anthropic-compatible Messages endpoint
+# (Ollama 0.14 and later). Used for: python -m arena run --config arena-anthropic.toml --out runs/<name>.jsonl
+[arena]
+max_tokens = 512
+
+[models."qwen3-0.6b"]
+provider = "anthropic"
+model = "qwen3-0.6b"
+base_url = "http://127.0.0.1:11434"
+temperature = 0
+thinking = { type = "disabled" }
+
+[models."qwen2.5-0.5b"]
+provider = "anthropic"
+model = "qwen2.5-0.5b"
+base_url = "http://127.0.0.1:11434"
+temperature = 0
+
+[models."granite4-350m"]
+provider = "anthropic"
+model = "granite4-350m"
+base_url = "http://127.0.0.1:11434"
+temperature = 0
+
+[models."smollm2-360m"]
+provider = "anthropic"
+model = "smollm2-360m"
+base_url = "http://127.0.0.1:11434"
+temperature = 0

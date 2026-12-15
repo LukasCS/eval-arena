@@ -3,3 +3,5 @@ __pycache__/
 .pytest_cache/
 votes.jsonl
 runs/*.part
+models/
+.venv/

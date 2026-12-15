@@ -22,5 +22,5 @@ def build(run_path, tasks_path, out_dir="docs/data", meta=None):
     }
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "run.json").write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True))
+    (out / "run.json").write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
     return out / "run.json", data

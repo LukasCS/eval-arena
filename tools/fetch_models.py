@@ -40,7 +40,7 @@ for name, ref in WANT:
             if e.code == 429 and time.time() < deadline:
                 log(ref, "rate limited, waiting 90 s"); time.sleep(90); continue
             log(ref, "failed", e.code, e.read()[:200]); sys.exit(1)
-    json.dump(m, open(f"{OUT}/{name}.manifest.json", "w"), indent=1)
+    json.dump(m, open(f"{OUT}/{name}.manifest.json", "w", encoding="utf-8"), indent=1)
     layers = [l for l in m.get("layers", []) if "gguf" in l.get("mediaType", "")]
     if not layers:
         log(ref, "no gguf layer; media types:", [l.get("mediaType") for l in m.get("layers", [])], m.get("mediaType")); sys.exit(1)

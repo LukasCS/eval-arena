@@ -99,12 +99,42 @@ def grade_json(task, text):
 CODE_BLOCK = re.compile(r"```(?:python|py)?[ \t]*\n(.*?)```", re.S)
 
 RUNNER = r'''
-import resource, sys
-resource.setrlimit(resource.RLIMIT_AS, (512 * 1024 * 1024, 512 * 1024 * 1024))
-resource.setrlimit(resource.RLIMIT_CPU, (5, 5))
+import sys
+MEMORY, CPU_SECONDS = 512 * 1024 * 1024, 5
+if sys.platform == "win32":
+    # Windows has no setrlimit: put this process in a job object with the same two limits.
+    import ctypes
+    from ctypes import wintypes
+    class BASIC(ctypes.Structure):
+        _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
+                    ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                    ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
+                    ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD), ("SchedulingClass", wintypes.DWORD)]
+    class IO(ctypes.Structure):
+        _fields_ = [(n, ctypes.c_uint64) for n in ("r", "w", "o", "rb", "wb", "ob")]
+    class EXTENDED(ctypes.Structure):
+        _fields_ = [("Basic", BASIC), ("Io", IO), ("ProcessMemoryLimit", ctypes.c_size_t),
+                    ("JobMemoryLimit", ctypes.c_size_t), ("PeakProcessMemoryUsed", ctypes.c_size_t),
+                    ("PeakJobMemoryUsed", ctypes.c_size_t)]
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateJobObjectW.restype = wintypes.HANDLE
+    k32.GetCurrentProcess.restype = wintypes.HANDLE
+    job = k32.CreateJobObjectW(None, None)
+    info = EXTENDED()
+    info.Basic.LimitFlags = 0x100 | 0x2 | 0x2000  # process memory, process time, kill on job close
+    info.Basic.PerProcessUserTimeLimit = CPU_SECONDS * 10_000_000  # in 100 ns units
+    info.ProcessMemoryLimit = MEMORY
+    if not (job and k32.SetInformationJobObject(wintypes.HANDLE(job), 9, ctypes.byref(info), ctypes.sizeof(info))
+            and k32.AssignProcessToJobObject(wintypes.HANDLE(job), wintypes.HANDLE(k32.GetCurrentProcess()))):
+        print("LOAD", "NoSandbox")
+        sys.exit(0)
+else:
+    import resource
+    resource.setrlimit(resource.RLIMIT_AS, (MEMORY, MEMORY))
+    resource.setrlimit(resource.RLIMIT_CPU, (CPU_SECONDS, CPU_SECONDS))
 ns = {}
-src = open(sys.argv[1]).read()
-tests = open(sys.argv[2]).read().splitlines()
+src = open(sys.argv[1], encoding="utf-8").read()
+tests = open(sys.argv[2], encoding="utf-8").read().splitlines()
 try:
     exec(compile(src, "answer.py", "exec"), ns)
 except BaseException as e:
@@ -135,9 +165,9 @@ def grade_code(task, text, timeout=10):
     tests = task["tests"]
     with tempfile.TemporaryDirectory() as d:
         src, tst, run = f"{d}/answer.py", f"{d}/tests.txt", f"{d}/runner.py"
-        open(src, "w").write(code)
-        open(tst, "w").write("\n".join(tests))
-        open(run, "w").write(RUNNER)
+        open(src, "w", encoding="utf-8").write(code)
+        open(tst, "w", encoding="utf-8").write("\n".join(tests))
+        open(run, "w", encoding="utf-8").write(RUNNER)
         try:
             p = subprocess.run([sys.executable, "-I", run, src, tst], cwd=d, capture_output=True, text=True,
                                timeout=timeout, stdin=subprocess.DEVNULL)

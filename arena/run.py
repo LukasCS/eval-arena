@@ -8,13 +8,13 @@ SYSTEM = "You are a careful assistant. Follow the instructions in the user's mes
 
 
 def load_tasks(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
 
 
 def run(models, tasks, out_path, max_tokens=512, log=print, warmup=True):
     rows = []
-    with open(out_path, "w") as out:
+    with open(out_path, "w", encoding="utf-8") as out:
         for cfg in models:
             prov = providers.make(cfg)
             if warmup:  # one short untimed call, so loading a local model is not counted in the first answer
@@ -48,7 +48,7 @@ def run(models, tasks, out_path, max_tokens=512, log=print, warmup=True):
 
 
 def load_rows(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
 
 
@@ -64,6 +64,6 @@ def regrade(path, tasks):
         if round(score, 4) != r["score"] or note != r["grade_note"]:
             changed.append((r["model"], r["task"], r["score"], round(score, 4)))
             r["score"], r["grade_note"] = round(score, 4), note
-    with open(path, "w") as out:
+    with open(path, "w", encoding="utf-8") as out:
         out.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
     return changed

@@ -53,14 +53,14 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(400, {"error": "need a known pair id and winner a, b, tie or both_bad"})
         vote = {"pair": pair["id"], "task": pair["task"], "a": pair["a"], "b": pair["b"], "winner": body["winner"],
                 "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-        with self.lock, open(self.votes_path, "a") as f:
+        with self.lock, open(self.votes_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(vote) + "\n")
         # the names are revealed only after the vote
         return self._json(200, {"ok": True, "a": pair["a"], "b": pair["b"]})
 
 
 def make_server(docs="docs", votes_path="votes.jsonl", host="127.0.0.1", port=8020):
-    data = json.loads((Path(docs) / "data" / "run.json").read_text())
+    data = json.loads((Path(docs) / "data" / "run.json").read_text(encoding="utf-8"))
     handler = type("BoundHandler", (Handler,), {"pairs": {p["id"]: p for p in data["pairs"]},
                                                  "votes_path": Path(votes_path)})
     return ThreadingHTTPServer((host, port), partial(handler, directory=str(docs)))

@@ -9,6 +9,8 @@ provider = "openai"
 model = "qwen3-0.6b"
 base_url = "http://127.0.0.1:11434/v1"
 temperature = 0
+# Ollama 0.14 and later switch on Qwen3's thinking by themselves; "none" keeps the answer in the reply.
+reasoning_effort = "none"
 
 [models."qwen2.5-0.5b"]
 provider = "openai"

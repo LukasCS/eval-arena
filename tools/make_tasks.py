@@ -80,5 +80,5 @@ add("fmt-08", "format", "Reply with a valid email address for a made-up person a
     checks=[["regex", r"\A\s*[A-Za-z0-9._%+-]+@example\.com\s*\Z"]])
 
 out = pathlib.Path(__file__).resolve().parent.parent / "tasks" / "tasks.jsonl"
-out.write_text("".join(json.dumps(t, ensure_ascii=False) + "\n" for t in T))
+out.write_text("".join(json.dumps(t, ensure_ascii=False) + "\n" for t in T), encoding="utf-8")
 print(f"wrote {len(T)} tasks to {out}")

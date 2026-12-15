@@ -44,7 +44,7 @@ def elo(votes, k=24, start=1000.0):
 
 def load_votes(path):
     try:
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             return [json.loads(line) for line in f if line.strip()]
     except FileNotFoundError:
         return []

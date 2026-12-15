@@ -72,7 +72,7 @@ def main():
 
     run_path = ROOT / a.run
     rows = runmod.load_rows(run_path)
-    data = json.loads((ROOT / "docs" / "data" / "run.json").read_text())
+    data = json.loads((ROOT / "docs" / "data" / "run.json").read_text(encoding="utf-8"))
     table, _ = report.leaderboard(rows)
     check("page data matches the recorded run", data["leaderboard"] == json.loads(json.dumps(table)),
           f"{len(rows)} answers from {len(table)} models in {a.run}")
