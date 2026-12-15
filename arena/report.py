@@ -1,5 +1,6 @@
 """Leaderboard from a run file: score by category, speed, tokens and cost."""
 import statistics
+from decimal import ROUND_HALF_UP, Decimal
 from collections import defaultdict
 
 
@@ -34,7 +35,11 @@ def _mean(xs):
 
 
 def _f(x, fmt):
-    return "-" if x is None else format(x, fmt)
+    """Rounds half up on the exact binary value, as JavaScript's toFixed does on the page."""
+    if x is None:
+        return "-"
+    places = int(fmt.strip(".f"))
+    return str(Decimal(x).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP))
 
 
 def to_markdown(table, cats):

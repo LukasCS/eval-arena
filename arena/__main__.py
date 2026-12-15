@@ -1,4 +1,4 @@
-"""python -m arena run|report|site|serve|elo"""
+"""python -m arena run|report|regrade|site|serve|elo"""
 import argparse
 import json
 import sys
@@ -18,6 +18,9 @@ def main(argv=None):
     rep = sub.add_parser("report", help="print the leaderboard of a run file")
     rep.add_argument("run")
     rep.add_argument("--json", action="store_true")
+    g = sub.add_parser("regrade", help="grade the recorded answers again with the current graders")
+    g.add_argument("run")
+    g.add_argument("--tasks", default="tasks/tasks.jsonl")
     s = sub.add_parser("site", help="write docs/data/run.json from a run file")
     s.add_argument("run")
     s.add_argument("--tasks", default="tasks/tasks.jsonl")
@@ -42,6 +45,11 @@ def main(argv=None):
     elif a.cmd == "report":
         table, cats = report.leaderboard(runmod.load_rows(a.run))
         print(json.dumps(table, indent=1) if a.json else report.to_markdown(table, cats))
+    elif a.cmd == "regrade":
+        changed = runmod.regrade(a.run, runmod.load_tasks(a.tasks))
+        for model, task, old, new in changed:
+            print(f"{model:>22}  {task:<9} {old:.2f} -> {new:.2f}")
+        print(f"{len(changed)} grades changed")
     elif a.cmd == "site":
         path, data = site.build(a.run, a.tasks, meta={"note": a.note, "run_file": a.run})
         print(f"wrote {path}: {len(data['results'])} answers, {len(data['pairs'])} pairs")

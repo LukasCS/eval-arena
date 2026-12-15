@@ -50,3 +50,20 @@ def run(models, tasks, out_path, max_tokens=512, log=print, warmup=True):
 def load_rows(path):
     with open(path) as f:
         return [json.loads(line) for line in f if line.strip()]
+
+
+def regrade(path, tasks):
+    """Grade the recorded answers again with the current graders and rewrite the file. Returns changed rows."""
+    by_id = {t["id"]: t for t in tasks}
+    rows = load_rows(path)
+    changed = []
+    for r in rows:
+        if r["error"]:
+            continue
+        score, note = graders.grade(by_id[r["task"]], r["text"])
+        if round(score, 4) != r["score"] or note != r["grade_note"]:
+            changed.append((r["model"], r["task"], r["score"], round(score, 4)))
+            r["score"], r["grade_note"] = round(score, 4), note
+    with open(path, "w") as out:
+        out.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+    return changed

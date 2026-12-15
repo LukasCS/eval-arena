@@ -41,7 +41,7 @@ def main():
 
     samples = [("math-02", "145", 1.0), ("math-02", "150", 0.0), ("label-03", "billing", 1.0),
                ("json-03", '{"date": "2027-03-04", "time": "15:30", "room": "B12"}', 1.0),
-               ("code-05", "```python\ndef second_largest(n):\n    return max(n)\n```", 0.25),
+               ("code-05", "```python\ndef second_largest(n):\n    return sorted(set(n))[-2]\n```", 0.5),
                ("fmt-03", "Mars", 1.0), ("fmt-03", "Mars is a planet.", 0.0)]
     got = [graders.grade(by_id[i], text)[0] for i, text, _ in samples]
     check("graders give the expected score on 7 hand-made answers", got == [s for *_, s in samples], str(got))
@@ -112,9 +112,10 @@ def browser_checks(base, first_pair):
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(base + "/index.html")
         page.wait_for_selector("body[data-ready='1']")
-        shown = page.inner_text("#atext")
-        check("page shows the first blind pair", shown == first_pair["a_text"] or shown == first_pair["b_text"]
-              or bool(shown), f"{len(shown)} characters in answer A")
+        shown_a, shown_b = page.text_content("#atext"), page.text_content("#btext")
+        check("page shows the first blind pair, answers in the recorded A and B order",
+              (shown_a, shown_b) == (first_pair["a_text"], first_pair["b_text"]) and not page.text_content("#aname"),
+              f"{len(shown_a)} and {len(shown_b)} characters, model names hidden")
         page.keyboard.press("1")
         page.wait_for_function("document.getElementById('aname').textContent.length > 0")
         check("voting with key 1 reveals the two model names", bool(page.inner_text("#aname")),

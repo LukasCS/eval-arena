@@ -73,7 +73,7 @@ add("fmt-04", "format", "Write a two-line rhyme about rain. Do not use the word 
 add("fmt-05", "format", "Give a one-line title for a story about a lighthouse keeper. It must contain the word 'lamp' and be at most 8 words.", "checks",
     checks=[["lines", 1], ["contains", "lamp"], ["max_words", 8]])
 add("fmt-06", "format", "Write the numbers one to five as words, each on its own line, numbered '1.' to '5.'.", "checks",
-    checks=[["lines", 5], ["regex", r"^\s*1\.\s*one"], ["regex", r"^\s*5\.\s*five"]])
+    checks=[["lines", 5], ["regex", r"(?i)^\s*1\.\s*one"], ["regex", r"(?i)^\s*5\.\s*five"]])
 add("fmt-07", "format", "Explain what a compiler does in at most 25 words. End your answer with the word DONE.", "checks",
     checks=[["max_words", 25], ["regex", r"DONE\W*\Z"]])
 add("fmt-08", "format", "Reply with a valid email address for a made-up person at example.com and nothing else.", "checks",

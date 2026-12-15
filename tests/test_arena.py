@@ -72,11 +72,11 @@ def test_whole_run_through_both_sdks(tmp_path):
                   providers.ModelConfig("oracle-openai", "openai", "fake-2", base_url=fake.url + "/v1"),
                   providers.ModelConfig("knows-nothing", "openai", "fake-3", base_url=fake.url + "/v1",
                                         extra={"temperature": 0})]
-        rows = runmod.run(models[:2], TASKS, tmp_path / "run.jsonl", log=lambda *a: None)
+        rows = runmod.run(models[:2], TASKS, tmp_path / "run.jsonl", log=lambda *a: None, warmup=False)
         assert all(r["score"] == 1.0 for r in rows), [r for r in rows if r["score"] < 1]
         assert all(r["output_tokens"] > 0 and r["first_token_seconds"] is not None for r in rows)
         fake.replies = {}
-        rows += runmod.run(models[2:], TASKS, tmp_path / "run2.jsonl", log=lambda *a: None)
+        rows += runmod.run(models[2:], TASKS, tmp_path / "run2.jsonl", log=lambda *a: None, warmup=False)
         assert fake.requests[-1][2]["temperature"] == 0  # extra fields reach the request
         anth = [r for r in fake.requests if r[0] == "/v1/messages"]
         assert len(anth) == 40 and anth[0][2]["system"] == runmod.SYSTEM and anth[0][2]["stream"] is True
