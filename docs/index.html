@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eval Arena</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Eval Arena</h1>
+  <p class="lede">The same 40 tasks went to several models. Each answer was graded automatically, timed and
+    counted in tokens. Vote on pairs of answers without seeing which model wrote them.</p>
+  <p id="meta" class="meta"></p>
+  <nav>
+    <button data-tab="vote" class="tab on">Blind vote</button>
+    <button data-tab="board" class="tab">Leaderboard</button>
+    <button data-tab="answers" class="tab">Answers</button>
+  </nav>
+</header>
+<main>
+  <section id="vote" class="pane on">
+    <div class="task"><span id="vcat" class="cat"></span> <span id="vprompt"></span></div>
+    <div class="pair">
+      <article><h2>Answer A <span id="aname" class="who"></span></h2><pre id="atext"></pre></article>
+      <article><h2>Answer B <span id="bname" class="who"></span></h2><pre id="btext"></pre></article>
+    </div>
+    <div class="choices">
+      <button data-w="a">A is better <kbd>1</kbd></button>
+      <button data-w="b">B is better <kbd>2</kbd></button>
+      <button data-w="tie">Tie <kbd>3</kbd></button>
+      <button data-w="both_bad">Both bad <kbd>4</kbd></button>
+      <button id="skip" class="quiet">Skip <kbd>S</kbd></button>
+    </div>
+    <p id="vstatus" class="status"></p>
+  </section>
+  <section id="board" class="pane">
+    <h2>Automatic grading</h2>
+    <table id="auto"></table>
+    <p class="note">Score is the mean grade from 0 to 1. Times are medians per answer on the machine in the
+      README. Cost is tokens times the prices in arena.toml; local models are free, so it is 0.</p>
+    <h2>Your votes</h2>
+    <table id="elo"></table>
+    <p id="elonote" class="note"></p>
+    <button id="export" class="quiet">Download my votes (JSON)</button>
+    <button id="clear" class="quiet">Clear my votes</button>
+  </section>
+  <section id="answers" class="pane">
+    <label>Task <select id="tasksel"></select></label>
+    <p id="aprompt" class="task"></p>
+    <div id="alist"></div>
+  </section>
+</main>
+<footer>Original tasks. Models ran locally; no paid API was called for this recording.
+  Source: README in the repository.</footer>
+<script src="app.js"></script>
+</body>
+</html>
