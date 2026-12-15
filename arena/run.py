@@ -12,11 +12,16 @@ def load_tasks(path):
         return [json.loads(line) for line in f if line.strip()]
 
 
-def run(models, tasks, out_path, max_tokens=512, log=print):
+def run(models, tasks, out_path, max_tokens=512, log=print, warmup=True):
     rows = []
     with open(out_path, "w") as out:
         for cfg in models:
             prov = providers.make(cfg)
+            if warmup:  # one short untimed call, so loading a local model is not counted in the first answer
+                try:
+                    prov.complete(SYSTEM, "Reply with OK.", max_tokens=4)
+                except Exception:
+                    pass
             for task in tasks:
                 try:
                     r = prov.complete(SYSTEM, task["prompt"], max_tokens=max_tokens)

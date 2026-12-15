@@ -10,13 +10,19 @@ model = "qwen3-0.6b"
 base_url = "http://127.0.0.1:11434/v1"
 temperature = 0
 
-[models."llama3.2-1b"]
+[models."qwen2.5-0.5b"]
 provider = "openai"
-model = "llama3.2-1b"
+model = "qwen2.5-0.5b"
 base_url = "http://127.0.0.1:11434/v1"
 temperature = 0
 
-[models.smollm2-360m]
+[models."granite4-350m"]
+provider = "openai"
+model = "granite4-350m"
+base_url = "http://127.0.0.1:11434/v1"
+temperature = 0
+
+[models."smollm2-360m"]
 provider = "openai"
 model = "smollm2-360m"
 base_url = "http://127.0.0.1:11434/v1"
