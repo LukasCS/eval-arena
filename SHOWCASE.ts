@@ -1,0 +1,20 @@
+  {
+    slug: 'eval-arena',
+    row: 20,
+    skill: 'LLM evaluation',
+    name: 'Eval Arena',
+    tagline: 'The same tasks for several models: graded, timed and voted on blind.',
+    summary: [
+      'One small interface sends a task through the Anthropic SDK or the OpenAI SDK and records the answer, its tokens, its time and the time to the first token. Forty tasks written for the project are graded by code: math, labels, JSON fields, Python functions run against tests in a separate process, and format rules.',
+      'The recorded run sent all 40 tasks to four free models in Ollama on a CPU: qwen3-0.6b scored 0.71, smollm2-360m 0.35, with no failed call. No paid API was called. The page replays the run as a blind vote between two answers, with the names shown only after the vote and an Elo rating from the votes.',
+    ],
+    kinds: ['tool'],
+    stack: ['Python', 'Anthropic SDK', 'OpenAI SDK', 'Ollama', 'JavaScript', 'Playwright'],
+    live: { url: 'https://lukascs.github.io/eval-arena/', label: 'Vote on the answers', embed: true },
+    checks: ['see_it_run.py: graders, both SDKs against a stand-in server, one live answer from each local model, the recorded run, the vote server and the page in Chromium; 15 of 15 checks.', '19 Python tests, including all 40 tasks through both SDKs with every grade 1.0.'],
+    shots: [
+      { file: 'eval-arena-1', alt: 'A blind pair on a code task: two answers side by side with no model names and four vote buttons.' },
+      { file: 'eval-arena-3', alt: 'The leaderboard: score by task kind, median time, time to first token, tokens per second and cost for four local models.' },
+      { file: 'eval-arena-4', alt: 'All four answers to the merge-ranges code task with their grades and test results.' },
+    ],
+  },
